@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12002b">
+<title>VICE CITY STORIES</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;800&family=Pacifico&display=swap" rel="stylesheet">
+<style>
+:root{--pink:#ff2e93;--violet:#7a2cff;--orange:#ff8a3d;--teal:#19e6d4;--ink:#12002b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b0019;color:#fff;font-family:Montserrat,system-ui,sans-serif;overflow:hidden}
+.scene{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(20px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s,transform 1.2s ease;transform:scale(1.08);overflow-y:auto}
+.scene.active{opacity:1;visibility:visible;transform:scale(1);z-index:2}
+.bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.sky{background:linear-gradient(180deg,#1a0044 0%,#5a1a9e 28%,#d63a8f 52%,#ff7a45 70%,#ffc15e 82%,#19c9c9 82.2%,#0a6a8a 90%,#06203f 100%)}
+.sun{position:absolute;left:50%;bottom:30%;width:min(60vw,320px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(#fff3a0,#ff9a3d 45%,#ff2e93);box-shadow:0 0 90px 20px rgba(255,90,140,.55);
+-webkit-mask:repeating-linear-gradient(180deg,#000 0 62%,transparent 62% 64%) ;}
+.sun{-webkit-mask:linear-gradient(#000 0 55%,transparent 55% 58%,#000 58% 68%,transparent 68% 72%,#000 72% 80%,transparent 80% 85%,#000 85%);mask:linear-gradient(#000 0 55%,transparent 55% 58%,#000 58% 68%,transparent 68% 72%,#000 72% 80%,transparent 80% 85%,#000 85%);animation:sunpulse 6s ease-in-out infinite}
+@keyframes sunpulse{50%{filter:brightness(1.15) saturate(1.2)}}
+.sea{position:absolute;left:0;right:0;bottom:0;height:20%;background:repeating-linear-gradient(180deg,rgba(255,255,255,.0) 0 6px,rgba(255,120,200,.18) 6px 8px);animation:wave 4s linear infinite}
+@keyframes wave{to{background-position:0 16px}}
+.city{position:absolute;left:0;right:0;bottom:19%;height:22%;width:100%}
+.palm{position:absolute;bottom:0;height:62%;fill:#10002a;filter:drop-shadow(0 0 12px rgba(255,46,147,.5));transform-origin:50% 100%;animation:sway 7s ease-in-out infinite}
+.palm.l{left:-4%}.palm.r{right:-6%;transform:scaleX(-1);animation-delay:-3s}
+@keyframes sway{50%{rotate:2.2deg}}
+.grain{position:fixed;inset:-50%;z-index:50;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:grain .6s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+.scan{position:fixed;inset:0;z-index:49;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.vig{position:fixed;inset:0;z-index:48;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,0,20,.65))}
+h1,h2,.big{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;margin:0;letter-spacing:.04em;line-height:.95}
+.title{font-size:clamp(54px,15vw,150px);background:linear-gradient(180deg,#fff 10%,#ffb3d9 40%,#ff2e93 75%,#7a2cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(255,46,147,.6));animation:glitch 6s infinite}
+@keyframes glitch{0%,92%,100%{transform:none}93%{transform:translate(3px,-1px) skewX(4deg)}95%{transform:translate(-3px,1px)}97%{transform:none}}
+.tag{font-size:clamp(14px,3.6vw,22px);max-width:640px;margin:18px 0 8px;color:#ffe3f3;text-shadow:0 2px 14px #000;line-height:1.5}
+.hero{font-family:Pacifico,cursive;font-size:clamp(20px,5vw,32px);color:var(--teal);text-shadow:0 0 18px rgba(25,230,212,.7);margin:6px 0 30px}
+.btn{font-family:'Bebas Neue',sans-serif;font-size:clamp(22px,5.5vw,30px);letter-spacing:.1em;color:#fff;border:0;cursor:pointer;min-height:58px;padding:14px 38px;border-radius:6px;background:linear-gradient(100deg,var(--pink),var(--violet));box-shadow:0 0 0 2px rgba(255,255,255,.25) inset,0 10px 34px rgba(255,46,147,.5);transform:skewX(-8deg);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,filter .2s}
+.btn span{display:inline-block;transform:skewX(8deg)}
+.btn::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:shine 3.5s infinite}
+@keyframes shine{60%,100%{left:130%}}
+.btn:hover{filter:brightness(1.15);box-shadow:0 0 0 2px #fff inset,0 12px 44px rgba(25,230,212,.6)}
+.btn:active{transform:skewX(-8deg) scale(.94)}
+.btn.alt{background:linear-gradient(100deg,var(--orange),var(--pink))}
+.reveal>*{opacity:0;transform:translateY(24px);filter:blur(6px)}
+.active .reveal>*{animation:rise 1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*.45s + .3s)}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+.mission-tag{font-size:13px;letter-spacing:.35em;color:var(--teal);text-transform:uppercase;margin-bottom:10px}
+h2{font-size:clamp(38px,9vw,84px);color:#fff;text-shadow:0 0 24px var(--pink),0 0 2px #fff}
+.card{width:min(340px,86vw);margin:22px auto 16px;border-radius:14px;padding:3px;background:linear-gradient(140deg,var(--teal),var(--pink),var(--orange));box-shadow:0 0 50px rgba(255,46,147,.45);animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.card-in{background:linear-gradient(180deg,#240048,#12002b);border-radius:12px;padding:16px 16px 12px;text-align:left}
+.portrait{height:150px;border-radius:8px;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.2),transparent 40%),linear-gradient(160deg,#ff8a3d,#ff2e93 55%,#7a2cff);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.portrait svg{width:90px;height:90px;filter:drop-shadow(0 0 14px #fff)}
+.portrait::after{content:"PLAYER 1";position:absolute;top:8px;left:10px;font-family:'Bebas Neue';letter-spacing:.2em;font-size:15px;background:#000a;padding:2px 8px}
+.stat{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-top:11px}
+.stat b{color:var(--teal)}
+.bar{height:6px;background:#ffffff1f;border-radius:4px;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink));transition:width 1.6s ease .8s}
+.active .bar i{width:100%}
+.note{font-size:14px;color:#ffd6ec;margin:8px 0 22px;max-width:420px}
+.hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;z-index:60;display:none;justify-content:space-between;align-items:center;pointer-events:none}
+.hud.on{display:flex}
+.hud>*{pointer-events:auto}
+.pill{font-family:'Bebas Neue';letter-spacing:.12em;font-size:18px;background:#0008;border:1px solid #ffffff40;padding:6px 14px;border-radius:30px;backdrop-filter:blur(6px)}
+.pill em{color:var(--pink);font-style:normal}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:26px;height:6px;border-radius:3px;background:#ffffff33;transition:.5s}.dot.done{background:var(--teal);box-shadow:0 0 10px var(--teal)}
+#mus{position:fixed;bottom:max(14px,env(safe-area-inset-bottom));right:14px;z-index:61;width:48px;height:48px;border-radius:50%;border:1px solid #fff5;background:#0009;color:#fff;font-size:20px;cursor:pointer;backdrop-filter:blur(6px)}
+.opts{display:flex;flex-direction:column;gap:12px;width:min(480px,100%);margin-top:22px}
+.opt{font:600 16px Montserrat;color:#fff;text-align:left;min-height:60px;padding:14px 18px;border-radius:10px;border:1px solid #ffffff44;background:linear-gradient(100deg,#ffffff12,#ffffff06);backdrop-filter:blur(8px);cursor:pointer;transition:.2s}
+.opt:hover{border-color:var(--teal);box-shadow:0 0 20px rgba(25,230,212,.35);transform:translateX(4px)}
+.opt:active{transform:scale(.97)}
+.opt.bad{animation:shake .4s;border-color:#ff4060;background:#ff406033}
+.opt.good{border-color:var(--teal);background:#19e6d433}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.q{font-size:clamp(18px,4.6vw,26px);max-width:620px;line-height:1.45;text-shadow:0 2px 14px #000}
+.hint{font-size:13px;color:#ffb3d9;min-height:20px;margin-top:10px}
+.overlay{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,0,30,.82);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:.5s;text-align:center;padding:20px}
+.overlay.on{opacity:1;visibility:visible}
+.passed{font-family:'Bebas Neue';font-size:clamp(56px,16vw,150px);color:var(--orange);text-shadow:0 0 30px var(--orange),0 4px 0 #7a2cff;letter-spacing:.06em;transform:scale(2.4);opacity:0}
+.overlay.on .passed{animation:stamp .7s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes stamp{to{transform:scale(1);opacity:1}}
+.bonus{font-family:'Bebas Neue';font-size:clamp(26px,7vw,40px);color:var(--teal);letter-spacing:.1em;opacity:0}
+.overlay.on .bonus{animation:rise 1s .7s forwards}
+.route{width:min(560px,92vw);height:200px;position:relative;overflow:hidden;border-radius:12px;border:1px solid #fff3;margin-bottom:18px}
+.route svg{width:100%;height:100%}
+.msg{font-size:clamp(18px,4.6vw,26px);max-width:520px;line-height:1.4;opacity:0}
+.overlay.on .msg{animation:rise 1s 1.4s forwards}
+.car{animation:drive 3.2s linear infinite}
+@keyframes drive{from{transform:translateX(-140px)}to{transform:translateX(640px)}}
+.lights{animation:slide 2s linear infinite}
+@keyframes slide{to{transform:translateX(-120px)}}
+.tw{animation:twinkle 2s ease-in-out infinite}@keyframes twinkle{50%{opacity:.2}}
+.walker{animation:bob .6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-3px)}}
+.letter{max-width:600px;font-size:clamp(14.5px,3.7vw,19px);line-height:1.7;color:#fff4fa;text-shadow:0 2px 12px #000;background:linear-gradient(180deg,#12002b66,#12002bb0);border:1px solid #ffffff22;border-radius:14px;padding:22px 20px;backdrop-filter:blur(8px);text-align:left}
+.letter p{margin:0 0 14px;opacity:0;transform:translateY(14px);transition:1.2s}.letter p.on{opacity:1;transform:none}
+.love{font-family:Pacifico,cursive;font-size:clamp(30px,8vw,48px);color:var(--pink);text-shadow:0 0 22px var(--pink);text-align:center;margin:6px 0 0!important}
+.mc{font-size:clamp(40px,12vw,110px);background:linear-gradient(180deg,#fff,#ffd36a 45%,#ff2e93);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,138,61,.7));margin-bottom:16px}
+.tbc{font-family:'Bebas Neue';letter-spacing:.35em;color:var(--teal);margin:22px 0 18px;font-size:20px;opacity:0;transition:2s}.tbc.on{opacity:1}
+#fx{position:fixed;inset:0;z-index:65;pointer-events:none}
+#stars{position:absolute;inset:0}
+.final-wrap{width:100%;display:flex;flex-direction:column;align-items:center;padding:60px 0 30px;margin:auto}
+.flash{position:fixed;inset:0;background:#fff;z-index:90;opacity:0;pointer-events:none}
+.flash.go{animation:fl 1.4s ease-out}@keyframes fl{0%{opacity:0}15%{opacity:.85}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style></head><body>
+<div class="grain"></div><div class="scan"></div><div class="vig"></div><div class="flash" id="flash"></div>
+<canvas id="fx"></canvas>
+<div class="hud" id="hud"><div class="pill">ЛЮБОВЬ <em id="love">0</em></div><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+<button id="mus" aria-label="Музыка">🔇</button>
+
+<section class="scene active" id="s0"><div class="bg sky"><div class="sun"></div><svg class="city" viewBox="0 0 400 80" preserveAspectRatio="none"><g fill="#1b0540"><rect x="10" y="30" width="18" height="50"/><rect x="32" y="12" width="14" height="68"/><rect x="50" y="36" width="22" height="44"/><rect x="78" y="20" width="16" height="60"/><rect x="100" y="40" width="26" height="40"/><rect x="132" y="6" width="12" height="74"/><rect x="150" y="28" width="22" height="52"/><rect x="178" y="38" width="18" height="42"/><rect x="204" y="16" width="16" height="64"/><rect x="226" y="34" width="24" height="46"/><rect x="256" y="22" width="14" height="58"/><rect x="276" y="42" width="22" height="38"/><rect x="304" y="10" width="14" height="70"/><rect x="324" y="30" width="22" height="50"/><rect x="352" y="24" width="16" height="56"/><rect x="372" y="38" width="24" height="42"/></g><g fill="#ff2e93" opacity=".8"><rect x="35" y="20" width="2" height="2"/><rect x="82" y="30" width="2" height="2"/><rect x="135" y="16" width="2" height="2"/><rect x="208" y="26" width="2" height="2"/><rect x="307" y="20" width="2" height="2"/></g><g fill="#19e6d4" opacity=".8"><rect x="56" y="46" width="2" height="2"/><rect x="155" y="40" width="2" height="2"/><rect x="230" y="46" width="2" height="2"/><rect x="330" y="42" width="2" height="2"/></g></svg><div class="sea"></div>
+<svg class="palm l" viewBox="0 0 200 400"><path d="M95 400 Q100 250 118 120 L128 120 Q112 260 118 400Z"/><g><path d="M122 120 Q70 60 10 90 Q70 70 122 125Z"/><path d="M122 120 Q80 30 30 20 Q90 45 124 122Z"/><path d="M124 120 Q130 40 100 0 Q150 40 128 122Z"/><path d="M126 120 Q180 50 230 70 Q170 65 128 125Z"/><path d="M126 122 Q190 100 200 150 Q170 115 126 128Z"/><path d="M120 122 Q60 110 40 160 Q70 125 122 128Z"/></g></svg>
+<svg class="palm r" viewBox="0 0 200 400"><path d="M95 400 Q100 250 118 120 L128 120 Q112 260 118 400Z"/><g><path d="M122 120 Q70 60 10 90 Q70 70 122 125Z"/><path d="M122 120 Q80 30 30 20 Q90 45 124 122Z"/><path d="M124 120 Q130 40 100 0 Q150 40 128 122Z"/><path d="M126 120 Q180 50 230 70 Q170 65 128 125Z"/><path d="M126 122 Q190 100 200 150 Q170 115 126 128Z"/><path d="M120 122 Q60 110 40 160 Q70 125 122 128Z"/></g></svg></div>
+<div class="reveal"><div class="mission-tag" style="--i:0">Rockstar-style love story · 2026</div><h1 class="title" style="--i:1">VICE CITY<br>STORIES</h1><p class="tag" style="--i:3">Одна история. Два главных героя. И целая жизнь приключений впереди…</p><p class="hero" style="--i:4">Сегодня главная героиня этой истории — ты ❤️</p><div style="--i:5"><button class="btn" id="start"><span>НАЧАТЬ ПРИКЛЮЧЕНИЕ</span></button></div></div></section>
+
+<section class="scene" id="s1"><div class="bg" style="background:radial-gradient(circle at 70% 20%,#ff2e9355,transparent 50%),radial-gradient(circle at 20% 80%,#19e6d433,transparent 50%),linear-gradient(180deg,#14002e,#2b0a55)"></div>
+<div class="reveal"><div class="mission-tag" style="--i:0">Выбор персонажа</div><h2 style="--i:1">НОВАЯ МИССИЯ ДОСТУПНА</h2>
+<div class="card" style="--i:2"><div class="card-in"><div class="portrait"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.800-8 11-8 11z"/></svg></div>
+<div class="stat"><span>Красота</span><b>100/100</b></div><div class="bar"><i></i></div>
+<div class="stat"><span>Обаяние</span><b>100/100</b></div><div class="bar"><i></i></div>
+<div class="stat"><span>Улыбка</span><b>бесценна</b></div><div class="bar"><i></i></div>
+<div class="stat"><span>Способность покорять моё сердце</span><b>MAX</b></div><div class="bar"><i></i></div></div></div>
+<p class="note" style="--i:3">Персонаж успешно выбран. Другого варианта не существует.</p><div style="--i:4"><button class="btn alt" id="accept"><span>ПРИНЯТЬ МИССИЮ</span></button></div></div></section>
+
+<section class="scene" id="m1"><div class="bg" style="background:linear-gradient(180deg,#1a0044,#5a1a9e 60%,#d63a8f)"></div><div class="reveal"><div class="mission-tag" style="--i:0">Миссия №1</div><h2 style="--i:1">ПРОВЕРКА ПАМЯТИ</h2><p class="q" style="--i:2">Где начинается моё самое любимое приключение?</p><div class="opts" style="--i:3" data-m="1"><button class="opt" data-ok="0">Где-то на другом конце света.</button><button class="opt" data-ok="1">Рядом с тобой.</button><button class="opt" data-ok="0">В Vice City.</button></div><div class="hint" id="h1"></div></div></section>
+
+<section class="scene" id="m2"><div class="bg" style="background:linear-gradient(180deg,#0c0030,#3a0f7a 55%,#ff5a9a 100%)"></div><div class="reveal"><div class="mission-tag" style="--i:0">Миссия №2</div><h2 style="--i:1">ВЫБОР МАРШРУТА</h2><p class="q" style="--i:2">Представь: мы в Vice City. Тёплая ночь, океан, музыка и никаких забот. Что выбираешь?</p><div class="opts" style="--i:3"><button class="opt" data-r="walk">🌴 Прогулка по ночному Майами.</button><button class="opt" data-r="car">🏎️ Поездка на кабриолете вдоль океана.</button><button class="opt" data-r="dinner">🕯️ Романтический ужин под звёздами.</button></div></div></section>
+
+<section class="scene" id="m3"><div class="bg" style="background:radial-gradient(circle at 50% 100%,#ff2e93aa,transparent 60%),linear-gradient(180deg,#0c0030,#2b0a55)"></div><div class="reveal"><div class="mission-tag" style="--i:0">Миссия №3 · Самая важная</div><h2 style="--i:1">ГЛАВНЫЙ ВОПРОС</h2><p class="q" style="--i:2">Есть один вопрос, на который я очень хочу услышать ответ…</p><p class="q" style="--i:3;color:#ffb3d9;font-weight:800">Готова ли ты продолжать наше самое большое приключение вместе со мной?</p><div class="opts" style="--i:4"><button class="btn" id="y1"><span>ДА ❤️</span></button><button class="btn alt" id="y2"><span>КОНЕЧНО, ДА ❤️</span></button></div></div></section>
+
+<section class="scene" id="s5"><div class="bg" style="background:linear-gradient(180deg,#05001a,#1d0645 45%,#8a2a8f 72%,#ff7a45 86%,#0a4a7a 86.2%,#06203f)"><canvas id="stars"></canvas><div class="sea" style="height:14%"></div>
+<svg class="city" style="bottom:13.5%;height:16%" viewBox="0 0 400 80" preserveAspectRatio="none"><g fill="#0d0225"><rect x="10" y="30" width="18" height="50"/><rect x="32" y="12" width="14" height="68"/><rect x="50" y="36" width="22" height="44"/><rect x="78" y="20" width="16" height="60"/><rect x="100" y="40" width="26" height="40"/><rect x="132" y="6" width="12" height="74"/><rect x="150" y="28" width="22" height="52"/><rect x="204" y="16" width="16" height="64"/><rect x="226" y="34" width="24" height="46"/><rect x="304" y="10" width="14" height="70"/><rect x="324" y="30" width="22" height="50"/><rect x="372" y="38" width="24" height="42"/></g></svg>
+<svg class="palm l" viewBox="0 0 200 400"><path d="M95 400 Q100 250 118 120 L128 120 Q112 260 118 400Z"/><g><path d="M122 120 Q70 60 10 90 Q70 70 122 125Z"/><path d="M122 120 Q80 30 30 20 Q90 45 124 122Z"/><path d="M124 120 Q130 40 100 0 Q150 40 128 122Z"/><path d="M126 120 Q180 50 230 70 Q170 65 128 125Z"/></g></svg>
+<svg class="palm r" viewBox="0 0 200 400"><path d="M95 400 Q100 250 118 120 L128 120 Q112 260 118 400Z"/><g><path d="M122 120 Q70 60 10 90 Q70 70 122 125Z"/><path d="M122 120 Q80 30 30 20 Q90 45 124 122Z"/><path d="M124 120 Q130 40 100 0 Q150 40 128 122Z"/><path d="M126 120 Q180 50 230 70 Q170 65 128 125Z"/></g></svg></div>
+<div class="final-wrap"><h1 class="big mc" id="mc">MISSION COMPLETED</h1>
+<div class="letter" id="letter"><p>Знаешь, в этой жизни можно выбрать множество маршрутов, отправиться в разные города, увидеть самые красивые места и пережить невероятные приключения.</p><p>Но если выбирать, с кем пройти эту игру под названием жизнь, я без сомнений выберу тебя.</p><p>Ты — моё самое любимое приключение, моя радость и человек, рядом с которым даже обычные дни становятся особенными.</p><p>И я хочу, чтобы впереди у нас было ещё очень много совместных историй.</p><p class="love">LOVE YOU ❤️</p></div>
+<div class="tbc" id="tbc">TO BE CONTINUED…</div><button class="btn" id="again" style="opacity:0;transition:1.5s"><span>ПРОЙТИ ЕЩЁ РАЗ</span></button></div></section>
+
+<div class="overlay" id="passedO"><div class="passed">MISSION PASSED</div><div class="bonus">+100 К ЛЮБВИ ❤️</div></div>
+<div class="overlay" id="routeO"><div class="route" id="routeBox"></div><div class="msg">Любой маршрут идеален, если мы вместе.</div><button class="btn" id="routeNext" style="margin-top:26px;opacity:0"><span>ДАЛЬШЕ</span></button></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const order=['s0','s1','m1','m2','m3','s5'];let love=0,cur='s0',timers=[];
+const save=()=>{try{sessionStorage.setItem('vcs',JSON.stringify({cur,love}))}catch(e){}};
+/* AUDIO */
+let AC,master,musicOn=false,musicTimer;
+function ctx(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.6;master.connect(AC.destination)}if(AC.state==='suspended')AC.resume()}
+function tone(f,t,d,type='sine',v=.15,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+d+.05)}
+const N=n=>440*Math.pow(2,(n-69)/12);
+const prog=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],bass=[45,41,36,43];
+function loop(){if(!musicOn)return;const bpm=96,b=60/bpm,t0=AC.currentTime+.05;
+ for(let c=0;c<4;c++){const t=t0+c*4*b;prog[c].forEach(n=>tone(N(n),t,4*b,'sawtooth',.035));
+  for(let k=0;k<8;k++){const n=prog[c][k%3]+12+(k%4==3?12:0);tone(N(n),t+k*b/2,b*.6,'triangle',.07)}
+  for(let k=0;k<4;k++)tone(N(bass[c]),t+k*b,b*.8,'square',.05);
+  for(let k=0;k<8;k++){const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=9000;g.gain.setValueAtTime(.012,t+k*b/2);g.gain.exponentialRampToValueAtTime(.0001,t+k*b/2+.05);o.connect(g);g.connect(master);o.start(t+k*b/2);o.stop(t+k*b/2+.06)}}
+ musicTimer=setTimeout(loop,16*b*1000-120)}
+function toggleMusic(){ctx();musicOn=!musicOn;$('#mus').textContent=musicOn?'🔊':'🔇';clearTimeout(musicTimer);if(musicOn)loop();try{sessionStorage.setItem('vcsm',musicOn?1:0)}catch(e){}}
+$('#mus').onclick=toggleMusic;
+const sfx={
+ click(){if(!AC)return;const t=AC.currentTime;tone(660,t,.08,'square',.08);tone(990,t+.06,.1,'square',.06)},
+ bad(){if(!AC)return;const t=AC.currentTime;tone(200,t,.2,'sawtooth',.1);tone(140,t+.1,.25,'sawtooth',.1)},
+ win(){if(!AC)return;const t=AC.currentTime;[60,64,67,72,76].forEach((n,i)=>tone(N(n),t+i*.1,.5,'square',.08))},
+ whoosh(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(1400,t+.8);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.08,t+.4);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g);g.connect(master);o.start(t);o.stop(t+1)}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button')&&!e.target.closest('#mus')){ctx();sfx.click()}},true);
+/* NAV */
+function go(id,fl){ctx();if(fl){const f=$('#flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');sfx.whoosh()}
+ $$('.scene').forEach(s=>s.classList.remove('active'));
+ const el=document.getElementById(id);el.classList.remove('active');void el.offsetWidth;setTimeout(()=>el.classList.add('active'),fl?350:50);
+ cur=id;save();el.scrollTop=0;
+ $('#hud').classList.toggle('on',['m1','m2','m3'].includes(id));updHud();
+ if(id==='s5')finale()}
+function updHud(){$('#love').textContent=love;const i=order.indexOf(cur)-2;$$('.dot').forEach((d,k)=>d.classList.toggle('done',k<i||cur==='s5'))}
+function overlay(id,ms,cb){const o=document.getElementById(id);o.classList.add('on');if(ms)setTimeout(()=>{o.classList.remove('on');cb&&cb()},ms)}
+$('#start').onclick=()=>go('s1',1);
+$('#accept').onclick=()=>go('m1',1);
+$$('#m1 .opt').forEach(b=>b.onclick=()=>{if(b.dataset.ok==='1'){b.classList.add('good');love+=100;sfx.win();confetti(40);updHud();setTimeout(()=>overlay('passedO',2800,()=>go('m2')),500)}else{b.classList.add('bad');sfx.bad();$('#h1').textContent='Почти! Попробуй ещё раз 😉';setTimeout(()=>b.classList.remove('bad'),500)}});
+const routes={
+walk:`<svg viewBox="0 0 560 200"><rect width="560" height="200" fill="#1a0044"/><g class="lights"><g fill="#ff2e93"><rect x="20" y="40" width="50" height="110"/><rect x="140" y="20" width="40" height="130"/><rect x="260" y="55" width="60" height="95"/><rect x="400" y="30" width="45" height="120"/><rect x="520" y="50" width="50" height="100"/></g><g fill="#19e6d4" opacity=".8"><rect x="90" y="70" width="36" height="80"/><rect x="200" y="45" width="40" height="105"/><rect x="340" y="75" width="40" height="75"/><rect x="460" y="60" width="40" height="90"/></g><g fill="#ffd36a"><circle cx="50" cy="60" r="3"/><circle cx="160" cy="45" r="3"/><circle cx="290" cy="80" r="3"/><circle cx="420" cy="55" r="3"/></g></g><rect y="150" width="560" height="50" fill="#0b0220"/><g class="walker" transform="translate(250,100)" fill="#fff"><circle cx="12" cy="8" r="8"/><rect x="5" y="18" width="14" height="30" rx="5"/><circle cx="38" cy="10" r="8" fill="#ff8ac5"/><rect x="31" y="20" width="14" height="28" rx="5" fill="#ff8ac5"/></g></svg>`,
+car:`<svg viewBox="0 0 560 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0a6a"/><stop offset=".6" stop-color="#ff5a9a"/><stop offset="1" stop-color="#ffb35e"/></linearGradient></defs><rect width="560" height="200" fill="url(#g)"/><circle cx="420" cy="110" r="40" fill="#ffe08a"/><rect y="115" width="560" height="35" fill="#0a7a9a"/><rect y="150" width="560" height="50" fill="#14042e"/><g class="lights"><g fill="#fff"><rect x="0" y="172" width="50" height="4"/><rect x="120" y="172" width="50" height="4"/><rect x="240" y="172" width="50" height="4"/><rect x="360" y="172" width="50" height="4"/><rect x="480" y="172" width="50" height="4"/></g></g><g class="car"><path d="M0 170 L10 150 L40 140 L60 128 L100 128 L118 142 L150 148 L156 170Z" fill="#ff2e93"/><path d="M62 132 L98 132 L110 144 L50 144Z" fill="#19e6d4" opacity=".8"/><circle cx="35" cy="172" r="12" fill="#111" stroke="#fff" stroke-width="2"/><circle cx="125" cy="172" r="12" fill="#111" stroke="#fff" stroke-width="2"/><rect x="150" y="155" width="14" height="5" fill="#ffee99"/></g></svg>`,
+dinner:`<svg viewBox="0 0 560 200"><rect width="560" height="200" fill="#07001f"/><g fill="#fff"><circle class="tw" cx="40" cy="30" r="2"/><circle class="tw" cx="120" cy="60" r="1.5" style="animation-delay:.5s"/><circle class="tw" cx="200" cy="25" r="2" style="animation-delay:1s"/><circle class="tw" cx="320" cy="45" r="2" style="animation-delay:.3s"/><circle class="tw" cx="420" cy="20" r="1.5" style="animation-delay:.8s"/><circle class="tw" cx="510" cy="55" r="2" style="animation-delay:1.3s"/><circle class="tw" cx="270" cy="15" r="1.5"/></g><rect y="130" width="560" height="70" fill="#0a4a7a"/><rect y="150" width="560" height="50" fill="#1a0540"/><g fill="#ffd36a"><circle cx="30" cy="100" r="3"/><circle cx="100" cy="95" r="3"/><circle cx="170" cy="105" r="3"/><circle cx="390" cy="95" r="3"/><circle cx="470" cy="102" r="3"/><circle cx="530" cy="96" r="3"/></g><rect x="200" y="150" width="160" height="12" rx="4" fill="#ff2e93"/><rect x="270" y="162" width="20" height="38" fill="#7a2cff"/><rect x="274" y="128" width="12" height="22" fill="#fff6e0"/><ellipse class="tw" cx="280" cy="120" rx="8" ry="14" fill="#ffb347" style="animation-duration:.8s"/><circle cx="230" cy="142" r="7" fill="#fff"/><circle cx="330" cy="142" r="7" fill="#ff8ac5"/></svg>`};
+$$('#m2 .opt').forEach(b=>b.onclick=()=>{$('#routeBox').innerHTML=routes[b.dataset.r];$('#routeNext').style.opacity=0;sfx.win();overlay('routeO');setTimeout(()=>$('#routeNext').style.opacity=1,2600)});
+$('#routeNext').onclick=()=>{$('#routeO').classList.remove('on');go('m3')};
+function yes(){sfx.win();confetti(160);hearts();setTimeout(()=>go('s5',1),2600)}
+$('#y1').onclick=yes;$('#y2').onclick=yes;
+function finale(){const ps=$$('#letter p'),tbc=$('#tbc'),ag=$('#again');ps.forEach(p=>p.classList.remove('on'));tbc.classList.remove('on');ag.style.opacity=0;
+ const mc=$('#mc');mc.style.animation='none';void mc.offsetWidth;mc.style.animation='stamp .9s cubic-bezier(.2,1.4,.4,1) both';mc.style.opacity=1;
+ timers.forEach(clearTimeout);timers=[];
+ ps.forEach((p,i)=>timers.push(setTimeout(()=>p.classList.add('on'),2500+i*2600)));
+ timers.push(setTimeout(()=>{tbc.classList.add('on');ag.style.opacity=1;hearts()},2500+ps.length*2600+800))}
+$('#again').onclick=()=>{love=0;timers.forEach(clearTimeout);$$('.opt').forEach(o=>o.classList.remove('good'));go('s0',1)};
+/* FX */
+const fx=$('#fx'),c=fx.getContext('2d');let P=[];
+function rs(){fx.width=innerWidth;fx.height=innerHeight}rs();addEventListener('resize',rs);
+function confetti(n){const cols=['#ff2e93','#19e6d4','#ff8a3d','#7a2cff','#ffd36a'];for(let i=0;i<n;i++)P.push({x:innerWidth/2,y:innerHeight*.6,vx:(Math.random()-.5)*14,vy:-Math.random()*16-4,g:.35,c:cols[i%5],s:4+Math.random()*5,l:120+Math.random()*60,h:0});run()}
+function hearts(){for(let i=0;i<40;i++)P.push({x:Math.random()*innerWidth,y:innerHeight+20,vx:(Math.random()-.5)*1.5,vy:-2-Math.random()*3,g:0,c:'#ff2e93',s:14+Math.random()*16,l:300,h:1});run()}
+let on=false;function run(){if(on)return;on=true;(function f(){c.clearRect(0,0,fx.width,fx.height);P=P.filter(p=>p.l-->0);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;c.globalAlpha=Math.min(1,p.l/40);c.fillStyle=p.c;if(p.h){c.font=p.s+'px serif';c.fillText('❤',p.x,p.y)}else c.fillRect(p.x,p.y,p.s,p.s*.6)});if(P.length)requestAnimationFrame(f);else{on=false;c.clearRect(0,0,fx.width,fx.height)}})()}
+const sc=$('#stars'),sx=sc.getContext('2d');let st=[];
+function stars(){sc.width=innerWidth;sc.height=innerHeight;st=Array.from({length:130},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height*.65,r:Math.random()*1.4+.3,p:Math.random()*6}))}stars();addEventListener('resize',stars);
+(function a(t){sx.clearRect(0,0,sc.width,sc.height);st.forEach(s=>{sx.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+s.p));sx.fillStyle='#fff';sx.beginPath();sx.arc(s.x,s.y,s.r,0,7);sx.fill()});requestAnimationFrame(a)})(0);
+/* restore */
+try{const d=JSON.parse(sessionStorage.getItem('vcs')||'null');if(d&&d.cur&&d.cur!=='s0'){love=d.love||0;go(d.cur==='s5'?'s5':d.cur)}}catch(e){}
+</script></body></html>
